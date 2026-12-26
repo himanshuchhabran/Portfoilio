@@ -5,7 +5,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const feedback = document.getElementById('form-feedback');
   if (!form) return;
 
+  const submitBtn = form.querySelector('button[type="submit"]');
   const EMAIL = 'himanshuchhabra4321@gmail.com';
+  const ENDPOINT = 'https://api.web3forms.com/submit';
+  // Web3Forms access key. It is public by design: it can only send mail to its owner.
+  const ACCESS_KEY = '4fad8a99-d001-48fa-8045-df6a3ca9d76c';
 
   /* ── Helpers ──────────────────────────────────── */
   function isValidEmail(val) {
@@ -17,11 +21,19 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.innerHTML = '&#10005; ' + msg;
   }
 
-  function showOpened() {
+  function showSuccess() {
     feedback.className = 'form-feedback success';
-    feedback.innerHTML =
-      'Your email app should open now. Press send there to deliver the message. ' +
-      'If nothing opened, write to <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>.';
+    feedback.textContent = 'Message sent. Thank you, I will reply by email.';
+  }
+
+  // Keeps what the visitor typed and offers email as a way out
+  function showSendFailed(mailto) {
+    feedback.className = 'form-feedback error';
+    feedback.textContent = 'Your message could not be sent. Please try again, or ';
+    const link = document.createElement('a');
+    link.href = mailto;
+    link.textContent = 'send it by email';
+    feedback.append(link, '.');
   }
 
   /* ── Input focus glow is handled via CSS :focus ─ */
@@ -44,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ── Submit ───────────────────────────────────── */
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const name    = form.querySelector('#name').value.trim();
@@ -60,13 +72,48 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!service) { showError('Please select a topic.'); return; }
     if (!message) { showError('Please write a message.'); return; }
 
-    // No backend: hand the message to the visitor's email app
     const subject = serviceEl.selectedOptions[0].textContent + ' - from ' + name;
-    const body = message + '\n\n' + name + '\n' + email;
-    window.location.href =
+    const mailto =
       'mailto:' + EMAIL +
       '?subject=' + encodeURIComponent(subject) +
-      '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
-    showOpened();
+      '&body=' + encodeURIComponent(
+        (message + '\n\n' + name + '\n' + email).replace(/\r?\n/g, '\r\n')
+      );
+
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Sending…';
+    submitBtn.disabled = true;
+    feedback.className = 'form-feedback';
+    feedback.textContent = '';
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: ACCESS_KEY,
+          subject: subject,
+          from_name: 'Portfolio contact form',
+          name: name,
+          email: email,
+          topic: serviceEl.selectedOptions[0].textContent,
+          message: message,
+          botcheck: form.querySelector('#botcheck').checked,
+        }),
+        signal: controller.signal,
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error('Form service rejected the message');
+      showSuccess();
+      form.reset();
+    } catch (err) {
+      showSendFailed(mailto);
+    } finally {
+      clearTimeout(timer);
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+    }
   });
 });

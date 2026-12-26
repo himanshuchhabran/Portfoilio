@@ -449,9 +449,10 @@
                 <label for="message">Message</label>
                 <textarea id="message" name="message" class="form-input form-textarea" rows="4" required placeholder="Tell me about the role or project..."></textarea>
               </div>
-              <button type="submit" class="btn btn-gold" style="width:100%;margin-top:10px">Write Email</button>
-              <p class="form-disclaimer">This opens your email app with the message filled in.</p>
-              <div id="form-feedback" class="form-feedback"></div>
+              <input type="checkbox" id="botcheck" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+              <button type="submit" class="btn btn-gold" style="width:100%;margin-top:10px">Send Message</button>
+              <p class="form-disclaimer">Your message is delivered to my inbox through Web3Forms.</p>
+              <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
             </form>
           </div>
         </div>

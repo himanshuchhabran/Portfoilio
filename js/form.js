@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const feedback = document.getElementById('form-feedback');
   if (!form) return;
 
-  const submitBtn = form.querySelector('button[type="submit"]');
+  const EMAIL = 'himanshuchhabra4321@gmail.com';
 
   /* ── Helpers ──────────────────────────────────── */
   function isValidEmail(val) {
@@ -17,11 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
     feedback.innerHTML = '&#10005; ' + msg;
   }
 
-  function showSuccess() {
+  function showOpened() {
     feedback.className = 'form-feedback success';
     feedback.innerHTML =
-      '<span style="font-size:20px;vertical-align:middle;margin-right:6px">✔</span>' +
-      'Message sent! I\'ll get back to you within 24 hours.';
+      'Your email app should open now. Press send there to deliver the message. ' +
+      'If nothing opened, write to <a href="mailto:' + EMAIL + '">' + EMAIL + '</a>.';
   }
 
   /* ── Input focus glow is handled via CSS :focus ─ */
@@ -49,30 +49,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const name    = form.querySelector('#name').value.trim();
     const email   = form.querySelector('#email').value.trim();
-    const service = form.querySelector('#service').value;
+    const serviceEl = form.querySelector('#service');
+    const service = serviceEl.value;
     const message = form.querySelector('#message').value.trim();
 
     // Validate
     if (!name) { showError('Please enter your name.'); return; }
     if (!email) { showError('Please enter your email.'); return; }
     if (!isValidEmail(email)) { showError('Please enter a valid email address.'); return; }
-    if (!service) { showError('Please select a service.'); return; }
+    if (!service) { showError('Please select a topic.'); return; }
     if (!message) { showError('Please write a message.'); return; }
 
-    // Loading state
-    const originalText = submitBtn.textContent;
-    submitBtn.textContent = 'Sending…';
-    submitBtn.disabled = true;
-    submitBtn.style.opacity = '0.75';
-    feedback.className = 'form-feedback';
-
-    // Simulate async send (replace with real fetch/mailto in production)
-    setTimeout(() => {
-      showSuccess();
-      form.reset();
-      submitBtn.textContent = originalText;
-      submitBtn.disabled = false;
-      submitBtn.style.opacity = '';
-    }, 1400);
+    // No backend: hand the message to the visitor's email app
+    const subject = serviceEl.selectedOptions[0].textContent + ' - from ' + name;
+    const body = message + '\n\n' + name + '\n' + email;
+    window.location.href =
+      'mailto:' + EMAIL +
+      '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
+    showOpened();
   });
 });

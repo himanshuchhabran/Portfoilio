@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const update = () => {
           current = Math.min(current + step, target);
-          stat.textContent = Math.ceil(current) + (target <= 15 ? '+' : '+');
+          stat.textContent = Math.ceil(current) + (stat.getAttribute('data-suffix') || '');
           if (current < target) {
             requestAnimationFrame(update);
           }

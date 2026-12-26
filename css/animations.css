@@ -205,7 +205,7 @@
   animation-delay: 0.7s;
 }
 .word-reveal:nth-child(7) {
-  animation-delay: 0.8s;
+  animation-delay: 0.9s;
 }
 
 @keyframes wordReveal {
@@ -515,4 +515,11 @@
 .gpu-accelerate {
   transform: translateZ(0);
   will-change: transform;
+}
+
+.word-reveal:nth-child(8) {
+  animation-delay: 0.9s;
+}
+.word-reveal:nth-child(9) {
+  animation-delay: 1s;
 }

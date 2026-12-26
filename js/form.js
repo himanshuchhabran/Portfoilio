@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!form) return;
 
   const submitBtn = form.querySelector('button[type="submit"]');
-  const EMAIL = 'himanshuchhabra4321@gmail.com';
+  const EMAIL = 'himanshuchhabradev@gmail.com';
   const ENDPOINT = 'https://api.web3forms.com/submit';
   // Web3Forms access key. It is public by design: it can only send mail to its owner.
   const ACCESS_KEY = '4fad8a99-d001-48fa-8045-df6a3ca9d76c';
